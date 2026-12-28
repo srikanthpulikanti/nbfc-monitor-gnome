@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.nbfc-monitor" path="/org/gnome/shell/extensions/nbfc-monitor/">
+    <key name="show-temp" type="b">
+      <default>true</default>
+      <summary>Show temperature in top bar</summary>
+    </key>
+    <key name="show-fan-0" type="b">
+      <default>true</default>
+      <summary>Show Fan 1 (CPU) in top bar</summary>
+    </key>
+    <key name="show-fan-1" type="b">
+      <default>true</default>
+      <summary>Show Fan 2 (GPU) in top bar</summary>
+    </key>
+    <key name="show-rpm" type="b">
+      <default>true</default>
+      <summary>Show calculated RPM</summary>
+    </key>
+    <key name="show-percent" type="b">
+      <default>false</default>
+      <summary>Show fan percentage in top bar</summary>
+    </key>
+    <key name="show-controls" type="b">
+      <default>true</default>
+      <summary>Show Auto/Max fan controls in dropdown</summary>
+    </key>
+    <key name="max-rpm-cpu" type="i">
+      <default>6000</default>
+      <summary>Max RPM for CPU fan</summary>
+    </key>
+    <key name="max-rpm-gpu" type="i">
+      <default>6000</default>
+      <summary>Max RPM for GPU fan</summary>
+    </key>
+    <key name="poll-interval" type="i">
+      <default>3</default>
+      <summary>Refresh interval in seconds</summary>
+    </key>
+  </schema>
+</schemalist>
