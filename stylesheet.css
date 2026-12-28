@@ -1,0 +1,52 @@
+/*
+ * Native GNOME Shell styling for the NBFC Monitor indicator.
+ * These rules supplement the shell theme instead of replacing it.
+ */
+
+.nbfc-monitor-indicator {
+    spacing: 5px;
+}
+
+.nbfc-monitor-temp-icon,
+.nbfc-monitor-fan-icon {
+    icon-size: 14px;
+}
+
+.nbfc-monitor-temp-icon {
+    margin-right: 3px;
+}
+
+.nbfc-monitor-temp-label {
+    margin-right: 7px;
+}
+
+.nbfc-monitor-fan-icon {
+    margin-right: 3px;
+}
+
+.nbfc-monitor-fan-label {
+    font-weight: 600;
+}
+
+.nbfc-monitor-menu {
+    min-width: 328px;
+}
+
+.nbfc-monitor-menu-box {
+    padding: 6px;
+}
+
+.nbfc-monitor-menu-status {
+    min-height: 42px;
+    border-radius: 8px;
+}
+
+.nbfc-monitor-menu-status .popup-menu-icon {
+    icon-size: 16px;
+    margin-right: 8px;
+}
+
+.nbfc-monitor-menu-action {
+    min-height: 38px;
+    border-radius: 8px;
+}
