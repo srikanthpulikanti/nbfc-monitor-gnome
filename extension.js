@@ -441,7 +441,6 @@ class NbfcIndicator extends PanelMenu.Button {
 
 export default class NbfcMonitorExtension extends Extension {
     enable() {
-        this.loadStylesheet();
         this._indicator = new NbfcIndicator(this);
         Main.panel.addToStatusArea(this.uuid, this._indicator);
     }
@@ -451,6 +450,5 @@ export default class NbfcMonitorExtension extends Extension {
             this._indicator.destroy();
             this._indicator = null;
         }
-        this.unloadStylesheet();
     }
 }
