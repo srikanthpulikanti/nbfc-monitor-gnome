@@ -41,21 +41,67 @@ class NbfcIndicator extends PanelMenu.Button {
             y_align: Clutter.ActorAlign.CENTER,
             style_class: 'nbfc-monitor-fan-icon',
         });
-        this._fanLabel = new St.Label({
-            text: 'CPU: -- | GPU: --',
-            y_align: Clutter.ActorAlign.CENTER,
+        this._fanReadoutBox = new St.BoxLayout({
             style_class: 'nbfc-monitor-fan-label',
         });
+        this._cpuFanName = new St.Label({
+            text: 'CPU:',
+            y_align: Clutter.ActorAlign.CENTER,
+            style_class: 'nbfc-monitor-fan-name-cpu',
+        });
+        this._cpuFanReading = new St.Label({
+            text: '--',
+            y_align: Clutter.ActorAlign.CENTER,
+            style_class: 'nbfc-monitor-fan-reading',
+        });
+        this._fanSeparator = new St.Label({
+            text: '|',
+            y_align: Clutter.ActorAlign.CENTER,
+            style_class: 'nbfc-monitor-fan-separator',
+        });
+        this._gpuFanName = new St.Label({
+            text: 'GPU:',
+            y_align: Clutter.ActorAlign.CENTER,
+            style_class: 'nbfc-monitor-fan-name-gpu',
+        });
+        this._gpuFanReading = new St.Label({
+            text: '--',
+            y_align: Clutter.ActorAlign.CENTER,
+            style_class: 'nbfc-monitor-fan-reading',
+        });
+        this._fanStatusLabel = new St.Label({
+            text: 'NBFC off',
+            y_align: Clutter.ActorAlign.CENTER,
+            style_class: 'nbfc-monitor-fan-status',
+        });
+        this._fanStatusLabel.visible = false;
+
+        this._fanReadoutBox.add_child(this._cpuFanName);
+        this._fanReadoutBox.add_child(this._cpuFanReading);
+        this._fanReadoutBox.add_child(this._fanSeparator);
+        this._fanReadoutBox.add_child(this._gpuFanName);
+        this._fanReadoutBox.add_child(this._gpuFanReading);
 
         box.add_child(this._tempIcon);
         box.add_child(this._tempLabel);
         box.add_child(this._fanIcon);
-        box.add_child(this._fanLabel);
+        box.add_child(this._fanReadoutBox);
+        box.add_child(this._fanStatusLabel);
         this.add_child(box);
 
-        this._tempItem = new PopupMenu.PopupImageMenuItem('Temperature: --°C', this._tempIconFile);
-        this._tempItem.reactive = false;
+        this._tempItem = new PopupMenu.PopupBaseMenuItem({reactive: false});
         this._styleMenuItem(this._tempItem, 'nbfc-monitor-menu-status');
+        this._tempItem.add_child(new St.Icon({
+            gicon: this._tempIconFile,
+            icon_size: 16,
+            style_class: 'popup-menu-icon',
+        }));
+        this._tempMenuLabel = new St.Label({
+            text: 'Temperature: --°C',
+            y_align: Clutter.ActorAlign.CENTER,
+            style_class: 'nbfc-monitor-temperature-reading',
+        });
+        this._tempItem.add_child(this._tempMenuLabel);
         this.menu.addMenuItem(this._tempItem);
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
@@ -67,15 +113,43 @@ class NbfcIndicator extends PanelMenu.Button {
         this.menu.addMenuItem(this._controlsSep);
 
         this._controlsSection = new PopupMenu.PopupMenuSection();
-        const autoItem = new PopupMenu.PopupMenuItem('Set Fan: Auto');
-        autoItem.connect('activate', () => this._setFanSpeed(['nbfc', 'set', '-a']));
-        this._styleMenuItem(autoItem, 'nbfc-monitor-menu-action');
-        this._controlsSection.addMenuItem(autoItem);
+        const modeItem = new PopupMenu.PopupBaseMenuItem({reactive: false});
+        this._styleMenuItem(modeItem, 'nbfc-monitor-mode-row');
+        modeItem.add_child(new St.Label({
+            text: 'Fan mode',
+            y_align: Clutter.ActorAlign.CENTER,
+            style_class: 'nbfc-monitor-mode-label',
+        }));
+        modeItem.add_child(new St.Widget({x_expand: true}));
 
-        const maxItem = new PopupMenu.PopupMenuItem('Set Fan: Max (100%)');
-        maxItem.connect('activate', () => this._setFanSpeed(['nbfc', 'set', '-s', '100']));
-        this._styleMenuItem(maxItem, 'nbfc-monitor-menu-action');
-        this._controlsSection.addMenuItem(maxItem);
+        const modeToggle = new St.BoxLayout({
+            style_class: 'nbfc-monitor-mode-toggle',
+        });
+        this._fanModeAutoButton = new St.Button({
+            label: 'Auto',
+            toggle_mode: true,
+            style_class: 'nbfc-monitor-mode-button nbfc-monitor-mode-auto',
+        });
+        this._fanModeAutoButton.connect('clicked', () => {
+            this._fanModeAutoButton.checked = true;
+            this._fanModeMaxButton.checked = false;
+            this._setFanSpeed(['nbfc', 'set', '-a']);
+        });
+
+        this._fanModeMaxButton = new St.Button({
+            label: 'Max (100%)',
+            toggle_mode: true,
+            style_class: 'nbfc-monitor-mode-button nbfc-monitor-mode-max',
+        });
+        this._fanModeMaxButton.connect('clicked', () => {
+            this._fanModeAutoButton.checked = false;
+            this._fanModeMaxButton.checked = true;
+            this._setFanSpeed(['nbfc', 'set', '-s', '100']);
+        });
+        modeToggle.add_child(this._fanModeAutoButton);
+        modeToggle.add_child(this._fanModeMaxButton);
+        modeItem.add_child(modeToggle);
+        this._controlsSection.addMenuItem(modeItem);
         this.menu.addMenuItem(this._controlsSection);
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
@@ -124,7 +198,13 @@ class NbfcIndicator extends PanelMenu.Button {
 
         const showAnyFan = showFan0 || showFan1;
         this._fanIcon.visible = showAnyFan;
-        this._fanLabel.visible = showAnyFan;
+        this._fanReadoutBox.visible = showAnyFan && !this._fanStatusLabel.visible;
+        this._fanStatusLabel.visible = showAnyFan && this._fanStatusLabel.visible;
+        this._cpuFanName.visible = showFan0;
+        this._cpuFanReading.visible = showFan0;
+        this._fanSeparator.visible = showFan0 && showFan1;
+        this._gpuFanName.visible = showFan1;
+        this._gpuFanReading.visible = showFan1;
 
         this._controlsSep.actor.visible = showControls;
         this._controlsSection.actor.visible = showControls;
@@ -199,23 +279,26 @@ class NbfcIndicator extends PanelMenu.Button {
         return index === 1 ? 'GPU' : 'CPU';
     }
 
-    _formatFanReading(fan, index, showRpm, showPct) {
-        const label = this._getShortLabel(fan.name, index);
+    _formatFanReading(fan, showRpm, showPct) {
         const parts = [];
         if (showRpm && fan.rpm !== null)
-            parts.push(`${fan.rpm}`);
+            parts.push(`${fan.rpm} RPM`);
         if (showPct && fan.pct !== null)
             parts.push(`${fan.pct.toFixed(0)}%`);
-        const value = parts.length > 0 ? parts.join(' ') : '--';
-        return `${label}: ${value}`;
+        return parts.length > 0 ? parts.join(' ') : '--';
     }
 
     async _updateStats() {
         const output = await this._runCommand(['nbfc', 'status', '-a']);
         if (!output) {
+            this._setFanModeSelection([]);
             this._tempLabel.text = 'N/A';
-            this._fanLabel.text = 'NBFC off';
-            this._tempItem.label.text = 'Error: nbfc_service not running';
+            this._fanReadoutBox.visible = false;
+            this._fanStatusLabel.text = 'NBFC off';
+            this._fanStatusLabel.visible =
+                this._settings.get_boolean('show-fan-0') ||
+                this._settings.get_boolean('show-fan-1');
+            this._tempMenuLabel.text = 'Error: nbfc_service not running';
             return;
         }
 
@@ -259,6 +342,7 @@ class NbfcIndicator extends PanelMenu.Button {
                 fan.rpm = Math.round((fan.pct / 100) * maxRpm);
             }
         });
+        this._setFanModeSelection(fans);
 
         const showFan0 = this._settings.get_boolean('show-fan-0');
         const showFan1 = this._settings.get_boolean('show-fan-1');
@@ -268,40 +352,78 @@ class NbfcIndicator extends PanelMenu.Button {
         const tempText = temp ? `${temp}°C` : '--°C';
         this._tempLabel.text = tempText;
 
-        const fanTexts = [];
-        if (showFan0 && fans[0])
-            fanTexts.push(this._formatFanReading(fans[0], 0, showRpm, showPct));
-        if (showFan1 && fans[1])
-            fanTexts.push(this._formatFanReading(fans[1], 1, showRpm, showPct));
+        this._fanStatusLabel.visible = false;
+        this._fanReadoutBox.visible = showFan0 || showFan1;
+        this._cpuFanReading.text = showFan0 && fans[0]
+            ? this._formatFanReading(fans[0], showRpm, showPct)
+            : '--';
+        this._gpuFanReading.text = showFan1 && fans[1]
+            ? this._formatFanReading(fans[1], showRpm, showPct)
+            : '--';
 
-        if (fanTexts.length > 0) {
-            const suffix = showRpm ? ' RPM' : '';
-            this._fanLabel.text = `${fanTexts.join(' | ')}${suffix}`;
-        } else {
-            this._fanLabel.text = '--';
-        }
-
-        this._tempItem.label.text = `Temperature: ${tempText}`;
+        this._tempMenuLabel.text = `Temperature: ${tempText}`;
         this._fanSection.removeAll();
 
         if (fans.length === 0) {
-            const noFansItem = new PopupMenu.PopupMenuItem(
-                'No fans reported by NBFC',
-                {reactive: false}
-            );
+            const noFansItem = new PopupMenu.PopupBaseMenuItem({reactive: false});
             this._styleMenuItem(noFansItem, 'nbfc-monitor-menu-status');
+            noFansItem.add_child(new St.Label({
+                text: 'No fans reported by NBFC',
+                y_align: Clutter.ActorAlign.CENTER,
+            }));
             this._fanSection.addMenuItem(noFansItem);
         } else {
-            fans.forEach((fan) => {
+            fans.forEach((fan, idx) => {
                 const pctStr = fan.pct !== null ? `${fan.pct.toFixed(0)}%` : '--%';
                 const rpmStr = fan.rpm !== null ? `${fan.rpm} RPM` : '-- RPM';
-                const text = `${fan.name}: ${rpmStr} (${pctStr}) • Auto: ${fan.auto}`;
-                const item = new PopupMenu.PopupImageMenuItem(text, this._fanIconFile);
-                item.reactive = false;
+                const item = new PopupMenu.PopupBaseMenuItem({reactive: false});
                 this._styleMenuItem(item, 'nbfc-monitor-menu-status');
+                item.add_child(new St.Icon({
+                    gicon: this._fanIconFile,
+                    icon_size: 16,
+                    style_class: 'popup-menu-icon',
+                }));
+                const fanNameLabel = new St.Label({
+                    text: fan.name,
+                    y_align: Clutter.ActorAlign.CENTER,
+                    style_class: 'nbfc-monitor-fan-name',
+                });
+                fanNameLabel.add_style_class_name(
+                    this._getShortLabel(fan.name, idx) === 'CPU'
+                        ? 'nbfc-monitor-fan-name-cpu'
+                        : 'nbfc-monitor-fan-name-gpu'
+                );
+                item.add_child(fanNameLabel);
+                item.add_child(new St.Label({
+                    text: `${rpmStr} (${pctStr})`,
+                    y_align: Clutter.ActorAlign.CENTER,
+                    style_class: 'nbfc-monitor-fan-reading',
+                }));
+                item.add_child(new St.Widget({x_expand: true}));
+                const autoBadge = new St.Label({
+                    text: `Auto: ${fan.auto}`,
+                    y_align: Clutter.ActorAlign.CENTER,
+                    style_class: 'nbfc-monitor-auto-badge',
+                });
+                autoBadge.add_style_class_name(
+                    fan.auto.toLowerCase() === 'true'
+                        ? 'nbfc-monitor-auto-enabled'
+                        : 'nbfc-monitor-auto-disabled'
+                );
+                item.add_child(autoBadge);
                 this._fanSection.addMenuItem(item);
             });
         }
+    }
+
+    _setFanModeSelection(fans) {
+        const allAuto = fans.length > 0 &&
+            fans.every(fan => fan.auto.toLowerCase() === 'true');
+        const allMax = fans.length > 0 &&
+            fans.every(fan => fan.auto.toLowerCase() === 'false' &&
+                fan.pct !== null && fan.pct >= 99);
+        this._fanModeAutoButton.checked = allAuto;
+        this._fanModeMaxButton.checked = allMax;
     }
 
     destroy() {
@@ -319,6 +441,7 @@ class NbfcIndicator extends PanelMenu.Button {
 
 export default class NbfcMonitorExtension extends Extension {
     enable() {
+        this.loadStylesheet();
         this._indicator = new NbfcIndicator(this);
         Main.panel.addToStatusArea(this.uuid, this._indicator);
     }
@@ -328,5 +451,6 @@ export default class NbfcMonitorExtension extends Extension {
             this._indicator.destroy();
             this._indicator = null;
         }
+        this.unloadStylesheet();
     }
 }

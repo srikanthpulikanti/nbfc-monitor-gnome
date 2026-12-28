@@ -17,6 +17,8 @@
 }
 
 .nbfc-monitor-temp-label {
+    color: #80d8ff;
+    font-weight: 600;
     margin-right: 7px;
 }
 
@@ -25,6 +27,21 @@
 }
 
 .nbfc-monitor-fan-label {
+    font-weight: 600;
+    spacing: 4px;
+}
+
+.nbfc-monitor-fan-label .nbfc-monitor-fan-name-cpu,
+.nbfc-monitor-fan-label .nbfc-monitor-fan-name-gpu {
+    margin-right: 0;
+}
+
+.nbfc-monitor-fan-separator {
+    color: #8994a3;
+}
+
+.nbfc-monitor-fan-status {
+    color: #ffd180;
     font-weight: 600;
 }
 
@@ -39,6 +56,17 @@
 .nbfc-monitor-menu-status {
     min-height: 42px;
     border-radius: 8px;
+    spacing: 4px;
+}
+
+.nbfc-monitor-menu-status:insensitive {
+    color: #f6f5f4;
+    opacity: 1;
+}
+
+.nbfc-monitor-temperature-reading {
+    color: #80d8ff;
+    font-weight: 600;
 }
 
 .nbfc-monitor-menu-status .popup-menu-icon {
@@ -46,7 +74,85 @@
     margin-right: 8px;
 }
 
+.nbfc-monitor-fan-name {
+    font-weight: 600;
+    margin-right: 4px;
+}
+
+.nbfc-monitor-fan-name-cpu {
+    color: #ff9e80;
+}
+
+.nbfc-monitor-fan-name-gpu {
+    color: #82cfff;
+}
+
+.nbfc-monitor-fan-reading {
+    color: #e0e6ed;
+}
+
+.nbfc-monitor-auto-badge {
+    border-radius: 999px;
+    font-size: 11px;
+    padding: 2px 7px;
+}
+
+.nbfc-monitor-auto-enabled {
+    background-color: rgba(46, 204, 113, 0.16);
+    border: 1px solid rgba(46, 204, 113, 0.25);
+    color: #bfe8d1;
+}
+
+.nbfc-monitor-auto-disabled {
+    background-color: rgba(255, 171, 64, 0.14);
+    border: 1px solid rgba(255, 171, 64, 0.24);
+    color: #ffd180;
+}
+
 .nbfc-monitor-menu-action {
     min-height: 38px;
     border-radius: 8px;
+}
+
+.nbfc-monitor-mode-row {
+    min-height: 48px;
+    spacing: 8px;
+}
+
+.nbfc-monitor-mode-label {
+    color: #e0e6ed;
+    font-weight: 600;
+}
+
+.nbfc-monitor-mode-toggle {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 2px;
+    spacing: 2px;
+}
+
+.nbfc-monitor-mode-button {
+    min-width: 62px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background-color: transparent;
+    box-shadow: none;
+    color: #e0e6ed;
+    padding: 5px 10px;
+}
+
+.nbfc-monitor-mode-button:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+}
+
+.nbfc-monitor-mode-auto:checked {
+    background-color: rgba(46, 204, 113, 0.22);
+    border-color: rgba(46, 204, 113, 0.38);
+    color: #bfe8d1;
+}
+
+.nbfc-monitor-mode-max:checked {
+    background-color: rgba(255, 171, 64, 0.22);
+    border-color: rgba(255, 171, 64, 0.4);
+    color: #ffd180;
 }
